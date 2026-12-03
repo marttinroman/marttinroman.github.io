@@ -262,6 +262,7 @@ tests/
 | -------- | ------------------------------------------------ | ---------------------------------------------------- | ------ |
 | Critical | Bilingual i18n Switcher (EN default / ES toggle) | Global recruiter access & local market credibility   | [x]    |
 | Critical | Theme Switcher & Persistence (Dark / Light)      | High contrast WCAG AA reading comfort on all devices | [x]    |
+| Critical | Bilingual CV Download & Hero Social Icons        | Direct resume conversion & WCAG AA brand visibility  | [x]    |
 | High     | Outbound Verified Repositories (5 Repos)         | Tangible proof of code quality & architecture        | [x]    |
 | High     | Contact Actions (Mailto & Clipboard Toast)       | Zero-friction lead conversion for recruiters         | [x]    |
 
@@ -328,6 +329,16 @@ tests/
 
 > Log significant changes per session. Delete old entries as needed.
 
+### 2026-12-03 - Bilingual CV Download Button & Theme-Adaptive Hero Social Icons
+
+- Added updated resume asset `docs/cv/CV_Marttin_Roman_T_Av00_261117.pdf` and exposed `#download-cv-btn` strictly between **LinkedIn** and **Contact** in `index.html`.
+- Added bilingual dictionary keys (`btn_download_cv`: `'Download CV'` / `'Descargar CV'`) across `translations.en` and `translations.es`.
+- Restored missing **GitHub** and **LinkedIn** hero icons (removed upstream in `lucide@1.84.0`):
+  - GitHub Dark Mode: `docs/img/github-dark-gradient.png` (`9.20:1` contrast on `bg-slate-900`).
+  - GitHub Light Mode: inline Octicons SVG (`15.8:1` contrast on `bg-white`).
+  - LinkedIn: inline official vector SVG (`6.02:1` Light / `9.58:1` Dark contrast).
+- Extended Playwright KATA E2E suite (`TestContext.ts`, `PortfolioPage.ts`, `portfolio.spec.ts`) to 9 E2E tests validating button sequence, EN/ES PDF downloads, and Dark/Light icon visibility.
+
 ### 2026-11-10 - Bilingual Hero Positioning, Bio Synthesis & Video Caption Updates
 
 - Updated `hero_title` across default HTML, `translations.en`, and `translations.es` to:
@@ -391,5 +402,5 @@ tests/
 
 ---
 
-**Last Updated**: 2026-11-10
-**Session Count**: 8
+**Last Updated**: 2026-12-03
+**Session Count**: 9

@@ -8,6 +8,9 @@ export class PortfolioPage extends UiBase {
   readonly heroTitle = this.page.locator('[data-i18n="hero_title"]');
   readonly heroBio = this.page.locator('[data-i18n="hero_bio"]');
   readonly availabilityBadge = this.page.locator('[data-i18n="hero_availability"]');
+  readonly githubHeroBtn = this.page.locator('a[href="https://github.com/marttinroman"]');
+  readonly linkedinHeroBtn = this.page.locator('a[href="https://linkedin.com/in/marttinroman"]');
+  readonly downloadCvBtn = this.page.locator('#download-cv-btn');
   readonly contactBtn = this.page.locator('a[href^="mailto:"]');
   readonly copyEmailBtn = this.page.locator('#copy-email-btn');
   readonly toast = this.page.locator('#toast');
@@ -31,6 +34,8 @@ export class PortfolioPage extends UiBase {
     expect(lang).toBe('en');
     await expect(this.availabilityBadge).toHaveText('Available for remote & international roles');
     await expect(this.heroTitle).toHaveText('| 🤖 AI Agentic Engineer | ⚙️  Backend Developer | 💻 QA Automation SDET 🧪 |');
+    await expect(this.downloadCvBtn).toBeVisible();
+    await expect(this.downloadCvBtn).toContainText('Download CV');
   }
 
   async toggleLanguageToSpanish() {
@@ -39,6 +44,8 @@ export class PortfolioPage extends UiBase {
     expect(lang).toBe('es');
     await expect(this.availabilityBadge).toHaveText('Disponible para roles remotos e internacionales');
     await expect(this.heroTitle).toHaveText('| 🤖 AI Agentic Engineer | ⚙️  Backend Developer | 💻 QA Automation SDET 🧪 |');
+    await expect(this.downloadCvBtn).toBeVisible();
+    await expect(this.downloadCvBtn).toContainText('Descargar CV');
   }
 
   async toggleTheme() {
@@ -98,5 +105,51 @@ export class PortfolioPage extends UiBase {
       expect(rel).toContain('noopener');
       expect(rel).toContain('noreferrer');
     }
+  }
+
+  async verifyHeroActionOrderAndCvDownload() {
+    const heroLinks = this.downloadCvBtn.locator('..').locator('a');
+    await expect(heroLinks).toHaveCount(4);
+    await expect(heroLinks.nth(0)).toHaveAttribute('href', 'https://github.com/marttinroman');
+    await expect(heroLinks.nth(1)).toHaveAttribute('href', 'https://linkedin.com/in/marttinroman');
+    await expect(heroLinks.nth(2)).toHaveAttribute('href', this.config.expectedCvPath);
+    await expect(heroLinks.nth(2)).toHaveAttribute('download', this.config.expectedCvFilename);
+    const contactHref = await heroLinks.nth(3).getAttribute('href');
+    expect(contactHref).toContain(`mailto:${this.config.expectedEmail}`);
+
+    const downloadPromise = this.page.waitForEvent('download');
+    await this.downloadCvBtn.click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe(this.config.expectedCvFilename);
+    expect(await download.failure()).toBeNull();
+  }
+
+  async verifyHeroSocialAndActionIcons() {
+    if (!(await this.isElementDark())) {
+      await this.themeToggle.click();
+    }
+    expect(await this.isElementDark()).toBe(true);
+
+    const githubDarkImg = this.githubHeroBtn.locator('img[src*="github-dark-gradient.png"]');
+    const githubLightSvg = this.githubHeroBtn.locator('svg');
+
+    await expect(githubDarkImg).toBeVisible();
+    const darkImgLoaded = await githubDarkImg.evaluate(
+      (img: HTMLImageElement) => img.complete && img.naturalWidth > 0,
+    );
+    expect(darkImgLoaded).toBe(true);
+    await expect(githubLightSvg).toBeHidden();
+    await expect(this.linkedinHeroBtn.locator('svg')).toBeVisible();
+    await expect(this.downloadCvBtn.locator('svg')).toBeVisible();
+    await expect(this.contactBtn.locator('svg')).toBeVisible();
+
+    await this.themeToggle.click();
+    expect(await this.isElementDark()).toBe(false);
+
+    await expect(githubLightSvg).toBeVisible();
+    await expect(githubDarkImg).toBeHidden();
+    await expect(this.linkedinHeroBtn.locator('svg')).toBeVisible();
+    await expect(this.downloadCvBtn.locator('svg')).toBeVisible();
+    await expect(this.contactBtn.locator('svg')).toBeVisible();
   }
 }
