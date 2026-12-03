@@ -1,6 +1,8 @@
 export interface TestConfig {
   baseUrl: string
   expectedEmail: string
+  expectedCvPath: string
+  expectedCvFilename: string
   expectedVideoSlug: string
   expectedRepositories: string[]
   expectedCredentials: string[]
@@ -13,6 +15,8 @@ export class TestContext {
     this.config = {
       baseUrl: process.env.BASE_URL || 'http://127.0.0.1:8080',
       expectedEmail: 'marttinroman@gmail.com',
+      expectedCvPath: 'docs/cv/CV_Marttin_Roman_T_Av00_261117.pdf',
+      expectedCvFilename: 'CV_Marttin_Roman_T_Av00_261117.pdf',
       expectedVideoSlug: 'marttin-roman-ai-fit-presentation.mp4',
       expectedRepositories: [
         'https://github.com/marttinroman/autonomous-qa-engine',
