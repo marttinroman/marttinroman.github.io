@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blog | Marttin Roman — Engineering, AI, Robotics &amp; Computer Vision</title>
+    <meta
+      name="description"
+      content="Short daily technical posts on engineering, AI agents, robotics, and computer vision by Marttin Roman."
+    />
+    <link rel="icon" href="../docs/img/LinkedIn.jpeg" type="image/jpeg" />
+
+    <!-- Early Theme Detection to Prevent FOUC -->
+    <script>
+      (function () {
+        let storedTheme = null;
+        try {
+          storedTheme = localStorage.getItem('preferred_theme');
+        } catch (e) {}
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (storedTheme === 'dark' || (!storedTheme && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else if (storedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+        } else {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                50: '#f0f9ff',
+                100: '#e0f2fe',
+                200: '#bae6fd',
+                300: '#7dd3fc',
+                400: '#38bdf8',
+                500: '#0ea5e9',
+                600: '#0284c7',
+                700: '#0369a1',
+                800: '#075985',
+                900: '#0c4a6e',
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body
+    class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 font-sans antialiased selection:bg-sky-500 selection:text-white transition-colors duration-200 min-h-screen flex flex-col"
+  >
+    <!-- Glow Background Effect -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none -z-10">
+      <div
+        class="absolute -top-40 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-sky-400/10 dark:bg-sky-500/10 blur-[130px] rounded-full"
+      ></div>
+      <div
+        class="absolute top-1/2 -right-40 w-[400px] h-[350px] bg-purple-400/10 dark:bg-purple-500/10 blur-[140px] rounded-full"
+      ></div>
+    </div>
+
+    <!-- Top Navigation & Controls Bar -->
+    <header
+      class="sticky top-0 z-40 backdrop-blur-md bg-slate-50/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80"
+    >
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <a
+          href="../index.html"
+          class="font-mono text-sm font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2 shrink-0"
+        >
+          <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+          <span class="hidden sm:inline">marttinroman.dev</span>
+          <span class="sm:hidden">MR</span>
+        </a>
+
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2 text-xs font-mono">
+          <a
+            href="../index.html"
+            class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-900 transition"
+            data-i18n="nav_home"
+            >Home</a
+          >
+          <a
+            href="index.html"
+            aria-current="page"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold border border-sky-500/20"
+            data-i18n="nav_blog"
+            >Blog</a
+          >
+          <a
+            href="../projects/index.html"
+            class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-900 transition"
+            data-i18n="nav_projects"
+            >Projects</a
+          >
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="lang-toggle"
+            type="button"
+            aria-label="Switch interface language"
+            class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition shadow-sm"
+          >
+            <i data-lucide="globe" class="w-3.5 h-3.5 text-sky-500"></i>
+            <span id="lang-label">EN ▾</span>
+          </button>
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle dark/light theme"
+            class="p-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 transition shadow-sm"
+          >
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+            <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl w-full mx-auto px-6 py-10 md:py-16 space-y-10 flex-1">
+      <!-- Page Hero -->
+      <section class="space-y-4 pb-8 border-b border-slate-200 dark:border-slate-800/80">
+        <a
+          href="../index.html"
+          class="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 hover:text-sky-600 dark:hover:text-sky-400 transition"
+        >
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          <span data-i18n="back_home">Back to Home</span>
+        </a>
+
+        <div class="space-y-2">
+          <div
+            class="inline-flex items-center gap-2 text-sky-600 dark:text-sky-400 font-mono text-xs tracking-wider uppercase font-semibold"
+          >
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span data-i18n="blog_eyebrow">Daily Technical Notes</span>
+          </div>
+          <h1
+            class="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"
+            data-i18n="blog_title"
+          >
+            Engineering, AI, Robotics &amp; Computer Vision Blog
+          </h1>
+          <p
+            class="text-sm md:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed"
+            data-i18n="blog_subtitle"
+          >
+            Short daily notes, practical insights, and lessons learned. Click any title to read the
+            full post.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2">
+          <div id="collection-filters" class="flex flex-wrap gap-2"></div>
+          <span class="text-xs font-mono text-slate-500">
+            <span id="collection-count">0</span> posts
+          </span>
+        </div>
+      </section>
+
+      <!-- Listing Container (Titles & Summaries only) -->
+      <section id="collection-list" class="grid grid-cols-1 gap-5" aria-label="Blog posts"></section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto px-6 pb-10">
+      <div
+        class="pt-8 border-t border-slate-200 dark:border-slate-800/80 flex flex-col md:flex-row items-center justify-between text-xs font-mono text-slate-500 gap-4"
+      >
+        <div>
+          &copy; 2026 Marttin Roman • <span data-i18n="footer_hosted">Hosted on GitHub Pages</span>
+        </div>
+        <nav aria-label="Footer navigation" class="flex items-center gap-4">
+          <a href="../index.html" class="hover:text-sky-600 dark:hover:text-sky-400 transition" data-i18n="nav_home">Home</a>
+          <a href="index.html" class="text-sky-600 dark:text-sky-400 font-semibold" data-i18n="nav_blog">Blog</a>
+          <a href="../projects/index.html" class="hover:text-sky-600 dark:hover:text-sky-400 transition" data-i18n="nav_projects">Projects</a>
+        </nav>
+        <div class="flex items-center gap-3">
+          <span>Caracas / Guatire</span>
+          <span>•</span>
+          <span data-i18n="footer_remote">Remote Ready</span>
+        </div>
+      </div>
+    </footer>
+
+    <script src="../assets/js/site.js"></script>
+    <script src="../data/blog-data.js"></script>
+    <script src="../assets/js/collection.js"></script>
+    <script>
+      window.SiteUI.init();
+      window.CollectionEngine.init({
+        dataGlobal: 'BLOG_DATA',
+        mode: 'list',
+        detailPage: 'post.html',
+        listPage: 'index.html',
+        categories: ['engineering', 'ai', 'robotics', 'computer-vision'],
+        readMoreKey: 'read_more_blog',
+        backKey: 'back_blog',
+        collectionTitleKey: 'nav_blog',
+        isProjects: false,
+      });
+    </script>
+  </body>
+</html>

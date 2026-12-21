@@ -80,16 +80,39 @@
     <header
       class="sticky top-0 z-40 backdrop-blur-md bg-slate-50/80 dark:bg-slate-950/80 border-b border-slate-200/80 dark:border-slate-800/80"
     >
-      <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <a
-          href="#"
-          class="font-mono text-sm font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2"
+          href="index.html"
+          class="font-mono text-sm font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2 shrink-0"
         >
           <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
-          <span>marttinroman.dev</span>
+          <span class="hidden sm:inline">marttinroman.dev</span>
+          <span class="sm:hidden">MR</span>
         </a>
 
-        <div class="flex items-center gap-3">
+        <nav aria-label="Primary navigation" class="flex items-center gap-1 sm:gap-2 text-xs font-mono">
+          <a
+            href="index.html"
+            aria-current="page"
+            class="px-2.5 py-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold border border-sky-500/20"
+            data-i18n="nav_home"
+            >Home</a
+          >
+          <a
+            href="blog/index.html"
+            class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-900 transition"
+            data-i18n="nav_blog"
+            >Blog</a
+          >
+          <a
+            href="projects/index.html"
+            class="px-2.5 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-slate-200/60 dark:hover:bg-slate-900 transition"
+            data-i18n="nav_projects"
+            >Projects</a
+          >
+        </nav>
+
+        <div class="flex items-center gap-2 shrink-0">
           <!-- Language Switcher Button -->
           <button
             id="lang-toggle"
@@ -1059,7 +1082,27 @@
         <div>
           &copy; 2026 Marttin Roman • <span data-i18n="footer_hosted">Hosted on GitHub Pages</span>
         </div>
-        <div class="flex items-center gap-4">
+        <nav aria-label="Footer navigation" class="flex items-center gap-4">
+          <a
+            href="index.html"
+            class="text-sky-600 dark:text-sky-400 font-semibold"
+            data-i18n="nav_home"
+            >Home</a
+          >
+          <a
+            href="blog/index.html"
+            class="hover:text-sky-600 dark:hover:text-sky-400 transition"
+            data-i18n="nav_blog"
+            >Blog</a
+          >
+          <a
+            href="projects/index.html"
+            class="hover:text-sky-600 dark:hover:text-sky-400 transition"
+            data-i18n="nav_projects"
+            >Projects</a
+          >
+        </nav>
+        <div class="flex items-center gap-3">
           <span>Caracas / Guatire</span>
           <span>•</span>
           <span data-i18n="footer_remote">Remote Ready</span>
@@ -1071,6 +1114,9 @@
     <script>
       const translations = {
         en: {
+          nav_home: 'Home',
+          nav_blog: 'Blog',
+          nav_projects: 'Projects',
           hero_availability: 'Available for remote & international roles',
           hero_title:
             '| 🤖 AI Agentic Engineer | ⚙️  Backend Developer | 💻 QA Automation SDET 🧪 |',
@@ -1148,6 +1194,9 @@
           footer_remote: 'Remote Ready',
         },
         es: {
+          nav_home: 'Inicio',
+          nav_blog: 'Blog',
+          nav_projects: 'Proyectos',
           hero_availability: 'Disponible para roles remotos e internacionales',
           hero_title:
             '| 🤖 AI Agentic Engineer | ⚙️  Backend Developer | 💻 QA Automation SDET 🧪 |',
