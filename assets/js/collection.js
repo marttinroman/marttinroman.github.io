@@ -124,6 +124,223 @@
     return fallbackMarkdownToHtml(md);
   }
 
+  function getSafeMediaUrl(url) {
+    if (!url || typeof url !== 'string') { return ''; }
+    const trimmed = url.trim();
+    if (!trimmed) { return ''; }
+    if (/^(?:\/|[\w.-]+\/)/.test(trimmed) && !/^[a-z]+:/i.test(trimmed)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        return parsed.href;
+      }
+    }
+    catch {
+      return '';
+    }
+    return '';
+  }
+
+  function extractYouTubeId(input) {
+    if (!input || typeof input !== 'string') { return ''; }
+    const trimmed = input.trim();
+    if (/^[\w-]{11}$/.test(trimmed)) {
+      return trimmed;
+    }
+    try {
+      const parsed = new URL(trimmed);
+      const host = parsed.hostname.replace(/^www\./, '');
+      if (host === 'youtu.be') {
+        const id = parsed.pathname.split('/').filter(Boolean)[0] || '';
+        return /^[\w-]{11}$/.test(id) ? id : '';
+      }
+      if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+        const vParam = parsed.searchParams.get('v');
+        if (vParam && /^[\w-]{11}$/.test(vParam)) {
+          return vParam;
+        }
+        const segments = parsed.pathname.split('/').filter(Boolean);
+        if (segments.length >= 2 && ['embed', 'shorts', 'live'].includes(segments[0])) {
+          return /^[\w-]{11}$/.test(segments[1]) ? segments[1] : '';
+        }
+      }
+    }
+    catch {
+      return '';
+    }
+    return '';
+  }
+
+  function renderPreviewMedia(media, locale, href) {
+    if (!media || typeof media !== 'object') { return null; }
+    const alt = pickLocalized(media.alt, locale) || '';
+    const safePoster = getSafeMediaUrl(media.poster);
+
+    if (media.type === 'image') {
+      const safeSrc = getSafeMediaUrl(media.src);
+      if (!safeSrc) { return null; }
+      const link = document.createElement('a');
+      link.href = href;
+      link.setAttribute('data-media-preview', 'image');
+      link.className
+        = 'block relative w-full aspect-video rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800';
+      const img = document.createElement('img');
+      img.src = safeSrc;
+      img.alt = alt;
+      img.loading = 'lazy';
+      img.className
+        = 'w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300';
+      link.appendChild(img);
+      return link;
+    }
+
+    if (media.type === 'youtube') {
+      const ytId = extractYouTubeId(media.src);
+      if (!ytId) { return null; }
+      const thumbUrl = safePoster || `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+      const link = document.createElement('a');
+      link.href = href;
+      link.setAttribute('data-media-preview', 'youtube');
+      link.className
+        = 'block relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200 dark:border-slate-800';
+      const img = document.createElement('img');
+      img.src = thumbUrl;
+      img.alt = alt;
+      img.loading = 'lazy';
+      img.className
+        = 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition duration-300';
+      link.appendChild(img);
+
+      const overlay = document.createElement('span');
+      overlay.className
+        = 'absolute inset-0 flex items-center justify-center bg-slate-950/25 group-hover:bg-slate-950/15 transition';
+      overlay.innerHTML
+        = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/85 text-white text-xs font-mono font-semibold border border-white/15 shadow-lg"><i data-lucide="play" class="w-3.5 h-3.5 fill-current text-sky-400"></i><span>${escapeHtml(window.SiteUI.t('badge_video'))}</span></span>`;
+      link.appendChild(overlay);
+      return link;
+    }
+
+    if (media.type === 'video') {
+      const safeSrc = getSafeMediaUrl(media.src);
+      if (!safeSrc) { return null; }
+      const link = document.createElement('a');
+      link.href = href;
+      link.setAttribute('data-media-preview', 'video');
+      link.className
+        = 'block relative w-full aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-950 border border-slate-200 dark:border-slate-800';
+
+      if (safePoster) {
+        const img = document.createElement('img');
+        img.src = safePoster;
+        img.alt = alt;
+        img.loading = 'lazy';
+        img.className
+          = 'w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-[1.02] transition duration-300';
+        link.appendChild(img);
+      }
+
+      const overlay = document.createElement('span');
+      overlay.className
+        = 'absolute inset-0 flex items-center justify-center bg-slate-950/25 group-hover:bg-slate-950/15 transition';
+      overlay.innerHTML
+        = `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950/85 text-white text-xs font-mono font-semibold border border-white/15 shadow-lg"><i data-lucide="play" class="w-3.5 h-3.5 fill-current text-sky-400"></i><span>${escapeHtml(window.SiteUI.t('badge_video'))}</span></span>`;
+      link.appendChild(overlay);
+      return link;
+    }
+
+    return null;
+  }
+
+  function renderDetailMedia(media, locale) {
+    if (!media || typeof media !== 'object') { return ''; }
+    const alt = pickLocalized(media.alt, locale) || '';
+    const caption = pickLocalized(media.caption, locale) || '';
+    const safePoster = getSafeMediaUrl(media.poster);
+    const captionHtml = caption
+      ? `<figcaption class="text-xs font-mono text-slate-500 dark:text-slate-400 text-center">${escapeHtml(caption)}</figcaption>`
+      : '';
+
+    if (media.type === 'image') {
+      const safeSrc = getSafeMediaUrl(media.src);
+      if (!safeSrc) { return ''; }
+      return `
+        <figure class="space-y-2" data-media-detail="image">
+          <div class="w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-950">
+            <img src="${escapeHtml(safeSrc)}" alt="${escapeHtml(alt)}" class="w-full h-auto object-cover" loading="eager" />
+          </div>
+          ${captionHtml}
+        </figure>
+      `;
+    }
+
+    if (media.type === 'youtube') {
+      const ytId = extractYouTubeId(media.src);
+      if (!ytId) { return ''; }
+      const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(ytId)}`;
+      const thumbUrl = safePoster || `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+
+      if (window.location.protocol === 'file:') {
+        return `
+          <figure class="space-y-2" data-media-detail="youtube-fallback">
+            <a href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" class="block relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 group">
+              <img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(alt)}" class="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition" />
+              <span class="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-slate-950/40">
+                <span class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-mono font-semibold shadow-lg transition">
+                  <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                  <span>${escapeHtml(window.SiteUI.t('watch_on_youtube'))}</span>
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                </span>
+              </span>
+            </a>
+            <p class="text-[11px] font-mono text-amber-600 dark:text-amber-400 text-center">${escapeHtml(window.SiteUI.t('youtube_local_hint'))}</p>
+            ${captionHtml}
+          </figure>
+        `;
+      }
+
+      const embedUrl = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(ytId)}`;
+      return `
+        <figure class="space-y-2" data-media-detail="youtube">
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-inner">
+            <iframe
+              src="${escapeHtml(embedUrl)}"
+              title="${escapeHtml(alt || 'YouTube video player')}"
+              class="w-full h-full"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+          ${captionHtml}
+        </figure>
+      `;
+    }
+
+    if (media.type === 'video') {
+      const safeSrc = getSafeMediaUrl(media.src);
+      if (!safeSrc) { return ''; }
+      const posterAttr = safePoster ? ` poster="${escapeHtml(safePoster)}"` : '';
+      return `
+        <figure class="space-y-2" data-media-detail="video">
+          <div class="relative w-full aspect-video rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 shadow-inner">
+            <video controls preload="metadata" playsinline${posterAttr} aria-label="${escapeHtml(alt || 'Video player')}" class="w-full h-full object-contain bg-black">
+              <source src="${escapeHtml(safeSrc)}" type="video/mp4" />
+              <p class="text-xs text-slate-400 p-4">
+                <a href="${escapeHtml(safeSrc)}" target="_blank" rel="noopener noreferrer" class="underline text-sky-400">${escapeHtml(window.SiteUI.t('video_file_fallback'))}</a>
+              </p>
+            </video>
+          </div>
+          ${captionHtml}
+        </figure>
+      `;
+    }
+
+    return '';
+  }
+
   function getCategoryStyle(cat) {
     const styles = {
       'engineering':
@@ -277,6 +494,11 @@
       cta.innerHTML = `<span>${escapeHtml(window.SiteUI.t(readMoreKey))}</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>`;
       bottomRow.appendChild(cta);
 
+      const previewMedia = renderPreviewMedia(item.media, locale, href);
+      if (previewMedia) {
+        article.appendChild(previewMedia);
+      }
+
       article.appendChild(topRow);
       article.appendChild(contentDiv);
       article.appendChild(bottomRow);
@@ -423,6 +645,7 @@
         )
         .join('');
 
+      const detailMediaHtml = renderDetailMedia(item.media, locale);
       const bodyHtml = renderMarkdownSafe(body);
 
       container.innerHTML = `
@@ -449,6 +672,8 @@
               ${actionLinksHtml ? `<div class="flex flex-wrap gap-2">${actionLinksHtml}</div>` : ''}
             </div>
           </header>
+
+          ${detailMediaHtml}
 
           <div class="article-content space-y-4 text-sm md:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
             ${bodyHtml}

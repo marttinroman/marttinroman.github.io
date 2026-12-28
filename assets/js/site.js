@@ -41,6 +41,11 @@
       projects_title: 'Projects & Case Studies',
       projects_subtitle:
         'Own open-source projects and public summaries of enterprise engineering work. Click any project to read the full details.',
+      badge_video: 'Video',
+      watch_on_youtube: 'Watch on YouTube',
+      video_file_fallback: 'Open video directly',
+      youtube_local_hint:
+        'Embedded YouTube players may be restricted on local file:// URLs. Open on YouTube or preview via http://localhost.',
     },
     es: {
       nav_home: 'Inicio',
@@ -82,6 +87,11 @@
       projects_title: 'Proyectos y Casos de Estudio',
       projects_subtitle:
         'Proyectos propios open-source y resúmenes públicos de proyectos empresariales. Haz clic en cualquiera para ver el detalle completo.',
+      badge_video: 'Video',
+      watch_on_youtube: 'Ver en YouTube',
+      video_file_fallback: 'Abrir video directamente',
+      youtube_local_hint:
+        'Los reproductores incrustados de YouTube pueden estar restringidos en URLs locales file://. Ábrelo en YouTube o previsualiza con http://localhost.',
     },
   };
 
