@@ -124,4 +124,108 @@ test.describe('Blog & Projects Multi-Page Verification Suite', () => {
     await page.locator('header nav a[href="../projects/index.html"]').click();
     await expect(page.locator('#collection-list article')).toHaveCount(12);
   });
+
+  test('should omit empty media wrappers when entries have no media field', async ({ page }) => {
+    await page.goto('/blog/index.html');
+    await expect(page.locator('#collection-list [data-media-preview]')).toHaveCount(0);
+  });
+
+  test('should render youtube thumbnail on preview without iframe and embed on http detail', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'BLOG_DATA', {
+        configurable: true,
+        get() {
+          return [
+            {
+              slug: 'yt-media-test',
+              date: '2026-12-28',
+              category: 'ai',
+              tags: ['AI', 'Video'],
+              readTime: '2 min',
+              title: { en: 'YouTube Media Test', es: 'Prueba YouTube' },
+              summary: { en: 'Testing YouTube preview and embed.', es: 'Probando YouTube.' },
+              body: { en: '## Details\n\nBody text.', es: '## Detalles\n\nTexto.' },
+              media: {
+                type: 'youtube',
+                src: 'https://youtu.be/dQw4w9WgXcQ',
+                alt: { en: 'Demo video', es: 'Video demo' },
+              },
+            },
+          ];
+        },
+        set() {},
+      });
+    });
+
+    await page.goto('/blog/index.html');
+    const preview = page.locator('#collection-list [data-media-preview="youtube"]');
+    await expect(preview).toBeVisible();
+    await expect(preview.locator('img')).toHaveAttribute('src', /dQw4w9WgXcQ/);
+    await expect(page.locator('#collection-list iframe')).toHaveCount(0);
+
+    await preview.click();
+    await expect(page).toHaveURL(/\/blog\/post\.html\?slug=yt-media-test/);
+    const iframe = page.locator('[data-media-detail="youtube"] iframe');
+    await expect(iframe).toBeVisible();
+    await expect(iframe).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  });
+
+  test('should render youtube fallback on file:// and native video player for MP4 releases', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(window, 'BLOG_DATA', {
+        configurable: true,
+        get() {
+          return [
+            {
+              slug: 'yt-file-test',
+              date: '2026-12-28',
+              category: 'ai',
+              tags: ['AI'],
+              readTime: '2 min',
+              title: { en: 'YouTube Local Test', es: 'Prueba YouTube Local' },
+              summary: { en: 'Fallback test.', es: 'Prueba fallback.' },
+              body: { en: 'Body.', es: 'Cuerpo.' },
+              media: {
+                type: 'youtube',
+                src: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+                alt: { en: 'Demo video', es: 'Video demo' },
+              },
+            },
+            {
+              slug: 'release-video-test',
+              date: '2026-12-27',
+              category: 'robotics',
+              tags: ['Robotics'],
+              readTime: '2 min',
+              title: { en: 'Release MP4 Test', es: 'Prueba MP4 Release' },
+              summary: { en: 'GitHub Release MP4 test.', es: 'Prueba MP4 Release.' },
+              body: { en: 'Body.', es: 'Cuerpo.' },
+              media: {
+                type: 'video',
+                src: 'https://github.com/marttinroman/marttinroman.github.io/releases/download/blog-media/demo.mp4',
+                alt: { en: 'Release demo', es: 'Demo release' },
+              },
+            },
+          ];
+        },
+        set() {},
+      });
+    });
+
+    await page.goto(`file://${process.cwd()}/blog/post.html?slug=yt-file-test`);
+    const fallback = page.locator('[data-media-detail="youtube-fallback"] a');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveAttribute('href', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+
+    await page.goto('/blog/post.html?slug=release-video-test');
+    const source = page.locator('[data-media-detail="video"] video source');
+    await expect(source).toHaveAttribute(
+      'src',
+      'https://github.com/marttinroman/marttinroman.github.io/releases/download/blog-media/demo.mp4',
+    );
+  });
 });
