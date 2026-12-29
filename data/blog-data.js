@@ -1,6 +1,112 @@
 /* Bilingual Blog Manifest & Bodies (loaded via <script> for file:// and https:// compatibility) */
 window.BLOG_DATA = [
   {
+    slug: 'weight-diffusion-humanoid-policies',
+    date: '2026-12-28',
+    category: 'robotics',
+    tags: ['Physical AI', 'Diffusion Models', 'Unitree G1', 'Open Source'],
+    readTime: '3 min',
+    media: {
+      en: {
+        type: 'video',
+        src: 'https://github.com/marttinroman/marttinroman.github.io/releases/download/blog-media/weight-diffusion-humanoid-policies-en.mp4',
+        poster: '../docs/img/blog/weight-diffusion-humanoid-policies-en.webp',
+        alt: {
+          en: 'UC Berkeley Weight Diffusion for Unitree G1 humanoid policies video summary',
+          es: 'Resumen en video de Weight Diffusion de UC Berkeley para políticas del humanoide Unitree G1',
+        },
+        caption: {
+          en: '30-second video overview: generating neural policy weights directly in weight space for Unitree G1.',
+          es: 'Resumen en video de 30 segundos: generación de pesos neuronales directamente en el espacio de pesos para Unitree G1.',
+        },
+      },
+      es: {
+        type: 'image',
+        src: '../docs/img/blog/weight-diffusion-humanoid-policies-es.webp',
+        alt: {
+          en: 'Infographic summarizing UC Berkeley Weight Diffusion for humanoid policies',
+          es: 'Infografía que resume Weight Diffusion de UC Berkeley para políticas de humanoides',
+        },
+        caption: {
+          en: 'Architecture and findings from UC Berkeley Hybrid Robotics (arXiv:2610.20606).',
+          es: 'Arquitectura y hallazgos de Hybrid Robotics de UC Berkeley (arXiv:2610.20606).',
+        },
+      },
+    },
+    title: {
+      en: 'Diffusing Brains, Not Just Trajectories: UC Berkeley Releases Weight Diffusion to Generate Humanoid Policies Directly in Weight Space',
+      es: 'Difundir cerebros, no solo trayectorias: UC Berkeley libera Weight Diffusion para generar políticas de humanoides directamente en el espacio de pesos',
+    },
+    summary: {
+      en: 'Hybrid Robotics at UC Berkeley open-sourced Weight Diffusion (MIT): a Diffusion Transformer that generates neural network weights and biases for Unitree G1 zero-shot.',
+      es: 'Hybrid Robotics de UC Berkeley liberó bajo licencia MIT Weight Diffusion: un Diffusion Transformer que genera pesos y sesgos neuronales para Unitree G1 zero-shot.',
+    },
+    body: {
+      en: `Until now, diffusion models in robotics generated *what* a robot should do: a trajectory, a plan, or a chunk of actions. On December 27, the **Hybrid Robotics** lab at UC Berkeley (Shankar Sastry and Koushil Sreenath's team) took a leap forward by releasing the code and datasets for [Weight Diffusion](https://github.com/HybridRobotics) under an **MIT** license, based on their paper [arXiv:2610.20606](https://arxiv.org/abs/2610.20606). 🤖🧬
+
+Instead of sampling actions, the model **directly generates the weights and biases** of a control network for a **Unitree G1** humanoid. As detailed on [the official project page](https://humanoid-weight-diffusion.github.io/), the resulting policy—a compact three-layer MLP with hidden dimensions \`(128, 128)\`—is exported to **ONNX** and runs *zero-shot* on real hardware without fine-tuning. ⚙️⚡
+
+## Architecture Overview
+
+As reported by [XERJ](https://xerj.org/science/weight-diffusion-humanoid-policy-weights-g1), the pipeline is both elegant and accessible:
+
+- A **two-headed linear autoencoder** compresses each RL policy into a **2,048-dimensional latent vector** (one head for the actor's first layer and another for the rest).
+- An **8-layer Diffusion Transformer (DiT)** trained with **1,000 DDPM steps** learns to generate those latents for walking, dancing, or executing a spin kick. 🧠📐
+
+## Key Finding in Weight Space
+
+> *"The network dedicates its first layer to describing the robot, not the motion."*
+
+By averaging first-layer weights across 50 random seeds, the authors found that the **per-joint profile barely changes between walking, dancing, or kicking**, revealing a strong shared kinematic prior. 👁️📊
+
+## Critical Scope & Trade-offs
+
+With engineering rigor, it is worth bounding the scope: the approach still requires training on prior RL policies (for example, ~1 GB of data for *walking* on a single NVIDIA GPU), and today demonstrates dynamic locomotion in isolated tasks—not complex manipulation or open-world visual perception. Still, it opens the door to reusing **kinematic subspaces** and debugging robotic policies as geometric objects. 🔍⚖️
+
+If we begin treating **neural weights themselves** as generatable, reusable artifacts, the lifecycle of a robotic controller changes completely. Where do you see the biggest immediate impact: accelerating cold-start training for new robots, or better understanding and inspecting policy safety? 💬🚀
+
+#HumanoidRobotics #DiffusionModels #PhysicalAI #WeightSpace #UnitreeG1 #OpenSource #ArtificialIntelligence
+
+## Sources
+
+- [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion — Project Page](https://humanoid-weight-diffusion.github.io/)
+- [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion — arXiv:2610.20606](https://arxiv.org/abs/2610.20606)
+- [HybridRobotics/weight-diffusion (MIT) — GitHub](https://github.com/HybridRobotics)
+- [Weight Diffusion: Humanoid Policy Weights for Unitree G1 — XERJ](https://xerj.org/science/weight-diffusion-humanoid-policy-weights-g1)`,
+      es: `Hasta ahora, los modelos de difusión en robótica generaban *qué* debe hacer un robot: una trayectoria, un plan o un bloque de acciones. El 27 de diciembre, el laboratorio **Hybrid Robotics** de UC Berkeley (equipo de Shankar Sastry y Koushil Sreenath) dio un salto de nivel al liberar bajo licencia **MIT** el código y los datasets de [Weight Diffusion](https://github.com/HybridRobotics), basado en su estudio [arXiv:2610.20606](https://arxiv.org/abs/2610.20606). 🤖🧬
+
+En lugar de muestrear acciones, el modelo **genera directamente los pesos y sesgos (*weights & biases*)** de una red de control para un humanoide **Unitree G1**. Como detalla [el sitio oficial del proyecto](https://humanoid-weight-diffusion.github.io/), la red resultante —un MLP compacto de tres capas con dimensiones ocultas \`(128, 128)\`— se exporta a **ONNX** y se ejecuta *zero-shot* en hardware real sin ajuste fino. ⚙️⚡
+
+## Arquitectura del Sistema
+
+La arquitectura reportada en [XERJ](https://xerj.org/science/weight-diffusion-humanoid-policy-weights-g1) resulta elegante y accesible:
+
+- Un **autoencoder lineal de dos cabezas** comprime cada política RL en un vector latente de **2.048 dimensiones** (una cabeza para la primera capa del actor y otra para el resto).
+- Un **Diffusion Transformer (DiT)** de 8 capas y **1.000 pasos DDPM** aprende a generar esos latentes para caminar, bailar o ejecutar una patada giratoria (*spin kick*). 🧠📐
+
+## Hallazgo Clave en el Espacio de Pesos
+
+> *"La red dedica su primera capa a describir al robot, no al movimiento."*
+
+Al promediar los pesos de la primera capa entre 50 semillas, los autores descubrieron que **el perfil por articulación casi no cambia entre caminar, bailar o patear**, codificando un fuerte *prior* cinemático compartido. 👁️📊
+
+## Alcance Crítico y Compromisos
+
+Con rigor crítico, conviene acotar el alcance: el enfoque requiere entrenar sobre políticas previas recolectadas con RL (por ejemplo, ~1 GB de datos para *walking* en una sola GPU NVIDIA) y hoy demuestra locomoción dinámica en tareas aisladas, no manipulación compleja ni percepción visual abierta. Sin embargo, abre la puerta a reutilizar **subespacios cinemáticos** y depurar políticas robóticas como un objeto geométrico. 🔍⚖️
+
+Si empezamos a tratar los propios **pesos neuronales** como artefactos generables y reutilizables, el ciclo de vida de un controlador robótico cambia por completo. ¿Dónde ves mayor impacto inmediato de esta idea: en acelerar el arranque en frío para nuevos robots o en entender e inspeccionar mejor la seguridad de sus políticas? 💬🚀
+
+#RobóticaHumanoide #DiffusionModels #PhysicalAI #WeightSpace #UnitreeG1 #OpenSource #InteligenciaArtificial
+
+## Fuentes Web Consultadas
+
+- [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion — Project Page](https://humanoid-weight-diffusion.github.io/)
+- [Modeling and Understanding Neural Weights of Humanoid Policies with Diffusion — arXiv:2610.20606](https://arxiv.org/abs/2610.20606)
+- [HybridRobotics/weight-diffusion (MIT) — GitHub](https://github.com/HybridRobotics)
+- [Weight Diffusion: Humanoid Policy Weights for Unitree G1 — XERJ](https://xerj.org/science/weight-diffusion-humanoid-policy-weights-g1)`,
+    },
+  },
+  {
     slug: 'optimizing-computer-vision-edge-pipelines',
     date: '2026-12-21',
     category: 'computer-vision',
