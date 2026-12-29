@@ -173,8 +173,20 @@
     return '';
   }
 
-  function renderPreviewMedia(media, locale, href) {
+  function resolveMedia(media, locale) {
     if (!media || typeof media !== 'object') { return null; }
+    if (typeof media.type === 'string') {
+      return media;
+    }
+    const localized = media[locale] || media.en || media.es;
+    return localized && typeof localized === 'object' && typeof localized.type === 'string'
+      ? localized
+      : null;
+  }
+
+  function renderPreviewMedia(rawMedia, locale, href) {
+    const media = resolveMedia(rawMedia, locale);
+    if (!media) { return null; }
     const alt = pickLocalized(media.alt, locale) || '';
     const safePoster = getSafeMediaUrl(media.poster);
 
@@ -253,8 +265,9 @@
     return null;
   }
 
-  function renderDetailMedia(media, locale) {
-    if (!media || typeof media !== 'object') { return ''; }
+  function renderDetailMedia(rawMedia, locale) {
+    const media = resolveMedia(rawMedia, locale);
+    if (!media) { return ''; }
     const alt = pickLocalized(media.alt, locale) || '';
     const caption = pickLocalized(media.caption, locale) || '';
     const safePoster = getSafeMediaUrl(media.poster);
