@@ -26,8 +26,8 @@ test.describe('Blog & Projects Multi-Page Verification Suite', () => {
     await expect(page).toHaveURL(/\/blog\/index\.html$/);
 
     const cards = page.locator('#collection-list article');
-    await expect(cards).toHaveCount(4);
-    await expect(page.locator('#collection-count')).toHaveText('4');
+    await expect(cards).toHaveCount(5);
+    await expect(page.locator('#collection-count')).toHaveText('5');
 
     // Verify full body text is NOT rendered in the listing page
     const listText = (await page.locator('#collection-list').textContent()) ?? '';
@@ -118,7 +118,7 @@ test.describe('Blog & Projects Multi-Page Verification Suite', () => {
     const fileUrl = `file://${process.cwd()}/index.html`;
     await page.goto(fileUrl);
     await page.locator('header nav a[href="blog/index.html"]').click();
-    await expect(page.locator('#collection-list article')).toHaveCount(4);
+    await expect(page.locator('#collection-list article')).toHaveCount(5);
     await page.locator('#collection-list article').first().locator('h2 a').click();
     await expect(page.locator('.article-content')).toBeVisible();
     await page.locator('header nav a[href="../projects/index.html"]').click();
@@ -127,10 +127,30 @@ test.describe('Blog & Projects Multi-Page Verification Suite', () => {
 
   test('should omit empty media wrappers when entries have no media field', async ({ page }) => {
     await page.goto('/blog/index.html');
-    await expect(page.locator('#collection-list [data-media-preview]')).toHaveCount(1);
+    await expect(page.locator('#collection-list [data-media-preview]')).toHaveCount(2);
     await expect(
-      page.locator('#collection-list article').nth(1).locator('[data-media-preview]'),
+      page.locator('#collection-list article').nth(2).locator('[data-media-preview]'),
     ).toHaveCount(0);
+  });
+
+  test('should show video in EN, image in ES, and preserve emojis/hashtags for South Korea safety guide', async ({
+    page,
+  }) => {
+    await page.goto('/blog/post.html?slug=south-korea-humanoid-safety-guide');
+    await expect(page.locator('[data-media-detail="video"] video source')).toHaveAttribute(
+      'src',
+      'https://github.com/marttinroman/marttinroman.github.io/releases/download/blog-media/south-korea-humanoid-safety-guide-en.mp4',
+    );
+    await expect(page.locator('.article-content')).toContainText('🤖🦺');
+    await expect(page.locator('.article-content')).toContainText('#HumanoidRobotics');
+
+    await page.locator('#lang-toggle').click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es');
+    await expect(page.locator('[data-media-detail="image"] img')).toHaveAttribute(
+      'src',
+      '../docs/img/blog/south-korea-humanoid-safety-guide-es.webp',
+    );
+    await expect(page.locator('.article-content')).toContainText('#RobóticaHumanoide');
   });
 
   test('should show video in EN and image in ES for the Weight Diffusion post', async ({ page }) => {
