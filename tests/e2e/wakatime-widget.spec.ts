@@ -31,5 +31,16 @@ test('wakatime-widget renders sanitized data without console errors', async ({ p
     document.documentElement.lang = 'es';
   });
   await expect(page.locator('#coding-activity')).toContainText('Actividad de Código');
+
+  // Toggle Bar -> Pie
+  await page.locator('[data-waka-mode="pie"]').click();
+  await expect(page.locator('#coding-activity svg')).toBeVisible();
+
+  // Expand in window -> Close
+  await page.locator('[data-waka-expand]').click();
+  await expect(page.locator('[data-waka-backdrop]')).toBeVisible();
+  await page.locator('[data-waka-expand]').click();
+  await expect(page.locator('[data-waka-backdrop]')).toHaveCount(0);
+
   expect(errors).toEqual([]);
 });
