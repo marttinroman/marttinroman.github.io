@@ -1,6 +1,94 @@
 /* Bilingual Blog Manifest & Bodies (loaded via <script> for file:// and https:// compatibility) */
 window.BLOG_DATA = [
   {
+    slug: 'south-korea-humanoid-safety-guide',
+    date: '2026-12-29',
+    category: 'robotics',
+    tags: ['Physical AI', 'Humanoid Safety', 'ISO', 'Computer Vision'],
+    readTime: '3 min',
+    media: {
+      en: {
+        type: 'video',
+        src: 'https://github.com/marttinroman/marttinroman.github.io/releases/download/blog-media/south-korea-humanoid-safety-guide-en.mp4',
+        poster: '../docs/img/blog/south-korea-humanoid-safety-guide-en.webp',
+        alt: {
+          en: 'South Korea voluntary safety guide for cageless humanoid robots video summary',
+          es: 'Resumen en video de la guía voluntaria de seguridad de Corea del Sur para humanoides sin rejas',
+        },
+        caption: {
+          en: '38-second video overview: South Korea operational safety guide for humanoids working alongside teams.',
+          es: 'Resumen en video de 38 segundos: guía operativa de seguridad de Corea del Sur para humanoides trabajando junto a equipos.',
+        },
+      },
+      es: {
+        type: 'image',
+        src: '../docs/img/blog/south-korea-humanoid-safety-guide-es.webp',
+        alt: {
+          en: 'Infographic summarizing South Korea voluntary humanoid safety guide',
+          es: 'Infografía que resume la guía voluntaria de seguridad de humanoides de Corea del Sur',
+        },
+        caption: {
+          en: 'Operational safety controls for bipedal and wheeled humanoids (Unite.AI / South Korean Ministries).',
+          es: 'Controles operativos de seguridad para humanoides bípedos y sobre ruedas (Unite.AI / Ministerios de Corea del Sur).',
+        },
+      },
+    },
+    title: {
+      en: 'Humanoids Without Cages Next to Your Teams? South Korea Releases the First Operational Safety Guide for Side-by-Side Work',
+      es: '¿Humanoides sin rejas junto a tus equipos? Corea del Sur publica la primera guía operativa de seguridad para trabajar lado a lado',
+    },
+    summary: {
+      en: 'South Korea industry and labor ministries issued a voluntary safety guide enabling conditional cageless collaboration with bipedal and wheeled humanoids.',
+      es: 'Los ministerios de Industria y Trabajo de Corea del Sur publicaron una guía voluntaria de seguridad para colaboración condicional sin cercas con humanoides bípedos y sobre ruedas.',
+    },
+    body: {
+      en: `The most uncomfortable question for any CTO before deploying a humanoid robot isn't how well it climbs stairs—it's whether it can **operate alongside people without a safety cage**. On December 29, South Korea's ministries of Industry and Employment & Labor addressed that gap with a [voluntary humanoid safety guide](https://www.unite.ai/south-korean-ministries-issue-voluntary-humanoid-safety-guide/) covering both **bipedal and wheeled platforms**. 🤖🦺
+
+Until now, companies had to comply with general occupational safety laws without rules designed for anthropomorphic robots or finalized ISO standards. The new guide allows **conditional fence-free collaboration**—only after completing a risk assessment and applying task-specific controls. In areas with high residual risk (heavy loads, welding, or hazardous materials), physical isolation is still required. 📋⚖️
+
+For **computer vision** and control engineers, the document breaks down concrete technical fronts:
+
+- **Fall prevention**: posture control and active stability.
+- **Collisions & crushing**: proximity detection, separation-distance monitoring, speed/force limits, and protective stops.
+- **Batteries & energy**: charging safety requirements and emergency stop controls. 👁️🛑
+
+Another strategic detail: authorities included simplified criteria for **labs and "data factories"** dedicated to training robotics models, acknowledging that rigid cages slow down real-world data collection and testing. Responsibilities are clearly split as well: the **manufacturer** owns inherently safe design, while the **employer** owns on-site risk assessment and workforce training. 🏭📊
+
+From a leadership perspective, it is worth noting this is an **administrative, voluntary guide**, not yet a binding regulation—South Korea is waiting for international **ISO** standards to finalize and its industry to mature, with briefing sessions planned for January 2027. Still, alongside massive rounds like the **$840 million** raised today by [Robbyant (Ant Group)](https://technode.global/2026/12/29/chinas-ant-founded-robbyant-raises-840m-for-robot-ai-models/) for robot foundation models, verifiable safety is becoming the real ticket onto the factory floor. 🚀🔍
+
+When the time comes to integrate humanoids into a real operation, what should come first on your validation checklist: **reliable human-proximity perception** or a **clear ISO regulatory framework** defining responsibilities between manufacturer and company? 💬💡
+
+#PhysicalAI #HumanoidRobotics #IndustrialSafety #ComputerVision #AIRegulation #ISO #SystemsEngineering
+
+## Sources
+
+- [South Korean Ministries Issue Voluntary Humanoid Safety Guide — Unite.AI](https://www.unite.ai/south-korean-ministries-issue-voluntary-humanoid-safety-guide/)
+- [China's Ant-founded Robbyant raises $840M for robot AI models — TechNode Global](https://technode.global/2026/12/29/chinas-ant-founded-robbyant-raises-840m-for-robot-ai-models/)`,
+      es: `La pregunta más incómoda para cualquier CTO antes de desplegar un robot humanoide no es qué tan bien sube escaleras, sino si puede **operar junto a personas sin una jaula de seguridad**. El 29 de diciembre, los ministerios de Industria y de Empleo y Trabajo de Corea del Sur respondieron ese vacío con una [guía voluntaria de seguridad para humanoides](https://www.unite.ai/south-korean-ministries-issue-voluntary-humanoid-safety-guide/) que cubre tanto plataformas **bípedas como sobre ruedas**. 🤖🦺
+
+Hasta ahora, las empresas debían cumplir leyes generales de salud ocupacional sin reglas pensadas para robots antropomórficos ni estándares internacionales ISO cerrados. La nueva guía permite la **colaboración sin cercas de forma condicional**: solo tras completar una evaluación de riesgos y aplicar controles específicos por tarea. En zonas con riesgos residuales altos (cargas pesadas, soldadura o materiales peligrosos), sigue exigiéndose aislamiento físico. 📋⚖️
+
+Para los ingenieros de **visión por computadora** y control, el documento aterriza cuatro frentes técnicos concretos:
+
+- **Prevención de caídas**: control de postura y estabilidad activa.
+- **Colisiones y aplastamiento**: detección de proximidad, monitoreo de distancia de separación, límites de velocidad/fuerza y parada protectora.
+- **Baterías y energía**: requisitos de seguridad en carga y parada de emergencia. 👁️🛑
+
+Otro detalle estratégico: las autoridades incluyeron criterios simplificados para **laboratorios y "fábricas de datos"** dedicados a entrenar modelos robóticos, reconociendo que las cercas rígidas frenan la recolección de datos y las pruebas reales. Además, reparte responsabilidades con claridad: el **fabricante** responde por un diseño inherentemente seguro, mientras el **empleador** asume la evaluación en planta y la capacitación del personal. 🏭📊
+
+Con mirada directiva, conviene destacar que es una guía **administrativa y voluntaria**, no todavía una norma vinculante —Corea espera a que se finalicen los estándares internacionales **ISO** y madure su industria, con sesiones informativas previstas para enero de 2027—. Aun así, en paralelo a rondas gigantes como los **$840 millones** levantados hoy por [Robbyant (Ant Group)](https://technode.global/2026/12/29/chinas-ant-founded-robbyant-raises-840m-for-robot-ai-models/) para modelos fundacionales de robótica, la seguridad verificable empieza a ser el verdadero boleto de entrada a las fábricas. 🚀🔍
+
+Cuando llegue el momento de integrar humanoides en una operación real, ¿qué crees que debería ir primero en tu lista de validación: la **percepción fiable de proximidad humana** o un **marco normativo ISO claro** que defina responsabilidades entre fabricante y empresa? 💬💡
+
+#PhysicalAI #RobóticaHumanoide #SeguridadIndustrial #VisiónPorComputadora #NormativaIA #ISO #IngenieríaDeSistemas
+
+## Fuentes Web Consultadas
+
+- [South Korean Ministries Issue Voluntary Humanoid Safety Guide — Unite.AI](https://www.unite.ai/south-korean-ministries-issue-voluntary-humanoid-safety-guide/)
+- [China's Ant-founded Robbyant raises $840M for robot AI models — TechNode Global](https://technode.global/2026/12/29/chinas-ant-founded-robbyant-raises-840m-for-robot-ai-models/)`,
+    },
+  },
+  {
     slug: 'weight-diffusion-humanoid-policies',
     date: '2026-12-28',
     category: 'robotics',
