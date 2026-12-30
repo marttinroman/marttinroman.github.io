@@ -86,6 +86,48 @@
       .replaceAll('\'', '&#39;');
   }
 
+  function applyFullscreenStyles(el) {
+    const lang = detectLang();
+    const t = COPY[lang];
+    const dark = isDarkMode();
+    const bg = dark ? '#0f172a' : '#ffffff';
+    const fg = dark ? '#f1f5f9' : '#0f172a';
+    const cardEl = el.querySelector('[data-waka-card]');
+    const fsBtn = el.querySelector('[data-waka-fullscreen]');
+    const pieWrap = el.querySelector('[data-waka-pie-wrap]');
+    const pieSvg = el.querySelector('[data-waka-pie-svg]');
+    const langsWrap = el.querySelector('[data-waka-langs-wrap]');
+    const isLarge = state.expanded || state.isFullscreen;
+
+    if (cardEl) {
+      if (state.isFullscreen) {
+        cardEl.style.cssText = `width:100vw;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;overflow:auto;background:${bg};color:${fg};padding:24px;border:none;border-radius:0;`;
+      }
+      else if (state.expanded) {
+        cardEl.style.cssText = `position:fixed;inset:16px;z-index:50;display:flex;flex-direction:column;overflow:hidden;background:${bg};color:${fg};border:1px solid rgba(148,163,184,0.4);border-radius:16px;padding:24px;box-shadow:0 25px 50px -12px rgba(0,0,0,0.5);`;
+      }
+      else {
+        cardEl.style.cssText = `border:1px solid rgba(148,163,184,0.3);border-radius:12px;padding:20px;background:${bg};color:${fg};`;
+      }
+    }
+    if (fsBtn) {
+      fsBtn.textContent = state.isFullscreen ? t.exitFullscreen : '⛶';
+    }
+    if (langsWrap) {
+      langsWrap.style.cssText = isLarge ? 'flex:1;min-height:0;display:flex;flex-direction:column;' : '';
+    }
+    if (pieWrap) {
+      pieWrap.style.cssText = isLarge
+        ? 'flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;'
+        : '';
+    }
+    if (pieSvg) {
+      pieSvg.style.cssText = isLarge
+        ? 'display:block;margin:0 auto;width:100%;height:100%;max-height:62vh;'
+        : 'display:block;margin:0 auto;width:170px;height:170px;';
+    }
+  }
+
   function renderPieSvg(items, size) {
     const total = items.reduce((sum, it) => sum + (Number(it.hours) || Number(it.percent) || 0), 0);
     if (!total) { return ''; }
@@ -102,7 +144,7 @@
         return seg;
       })
       .join('');
-    return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Languages pie chart" style="display:block;margin:0 auto;${size === 'fill' ? 'width:100%;height:100%;max-height:62vh;' : `width:${size}px;height:${size}px;`}">${slices}</svg>`;
+    return `<svg data-waka-pie-svg="1" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Languages pie chart" style="display:block;margin:0 auto;${size === 'fill' ? 'width:100%;height:100%;max-height:62vh;' : `width:${size}px;height:${size}px;`}">${slices}</svg>`;
   }
 
   function renderWidget(containerId) {
@@ -160,7 +202,7 @@
           .join('');
         langsBody = `
           <div style="display:flex;flex-direction:column;align-items:center;gap:12px;${state.expanded || state.isFullscreen ? 'flex:1;min-height:0;' : ''}">
-            <div style="${state.expanded || state.isFullscreen ? 'flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;' : ''}">
+            <div data-waka-pie-wrap="1" style="${state.expanded || state.isFullscreen ? 'flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;' : ''}">
               ${renderPieSvg(langs, state.expanded || state.isFullscreen ? 'fill' : 170)}
             </div>
             <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px 14px;flex-shrink:0;">${legend}</div>
@@ -206,7 +248,7 @@
           <div><div style="font-size:11px;opacity:0.7;">${escapeHtml(t.streak)}</div><div style="font-size:20px;font-weight:600;">${escapeHtml(data.totals.currentStreakDays)} ${escapeHtml(t.days)}</div></div>
         </div>
         ${heatHtml ? `<div style="display:flex;flex-wrap:wrap;gap:3px;margin-bottom:16px;" aria-label="Activity heatmap">${heatHtml}</div>` : ''}
-        ${langsBody ? `<div style="${isLarge ? 'flex:1;min-height:0;display:flex;flex-direction:column;' : ''}"><div style="font-size:12px;font-weight:600;margin-bottom:8px;flex-shrink:0;">${escapeHtml(t.topLanguages)}</div>${langsBody}</div>` : ''}
+        ${langsBody ? `<div data-waka-langs-wrap="1" style="${isLarge ? 'flex:1;min-height:0;display:flex;flex-direction:column;' : ''}"><div style="font-size:12px;font-weight:600;margin-bottom:8px;flex-shrink:0;">${escapeHtml(t.topLanguages)}</div>${langsBody}</div>` : ''}
       </div>
     `;
 
@@ -258,8 +300,15 @@
       });
     }
     document.addEventListener('fullscreenchange', () => {
+      const container = document.getElementById('coding-activity');
       state.isFullscreen = Boolean(document.fullscreenElement);
-      renderWidget('coding-activity');
+      if (container && container.querySelector('[data-waka-card]')) {
+        // Update styles in-place so we never tear down the active fullscreenElement
+        applyFullscreenStyles(container);
+      }
+      else {
+        renderWidget('coding-activity');
+      }
     });
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && state.expanded) {
